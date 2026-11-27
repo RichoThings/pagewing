@@ -10,6 +10,21 @@ Pagewing stays around 150 MB of RAM while scrolling through a 1,279-page scanned
 It is a single Python file built on [MuPDF](https://mupdf.com/) (through
 [PyMuPDF](https://github.com/pymupdf/PyMuPDF)) and Tk, with no browser engine inside.
 
+## Download
+
+Get the latest version from the
+[Releases page](https://github.com/RichoThings/pagewing/releases/latest). Neither download
+needs Python, and both are for 64-bit Windows 10 and 11.
+
+- **Pagewing-Setup-x.y.z.exe** installs Pagewing for your Windows account (no admin rights)
+  and can add it to the **Open with** menu for PDF files.
+- **Pagewing-x.y.z-portable.zip** needs no installation: unzip it anywhere and run
+  `Pagewing.exe`.
+
+Pagewing isn't code-signed yet, so the first time you run it Windows SmartScreen may say
+"Windows protected your PC". Click **More info**, then **Run anyway**. Each release lists
+SHA-256 checksums so you can check your download.
+
 ## Features
 
 **Reading**
@@ -39,7 +54,7 @@ They are saved as standard PDF annotations, so other PDF apps show them too.
 engine built into Windows 10 and 11. Nothing extra to download, and nothing leaves your PC.
 Save the PDF to keep the recognised text in it.
 
-## Install
+## Run from source
 
 You need Windows 10 or 11 and Python 3 (developed on Python 3.11). Download or clone this
 repository, then in its folder run:
@@ -125,7 +140,12 @@ and your settings in `%APPDATA%\Pagewing\state.json`.
 | `register_windows.py` | Builds `Pagewing.exe` and adds Pagewing to Open with |
 | `Pagewing.bat` | Simple launcher without the `.exe` |
 | `requirements.txt` | Python packages |
+| `packaging/build.py` | Builds the release: standalone app, portable zip and installer |
+| `packaging/pagewing.iss` | Installer script ([Inno Setup](https://jrsoftware.org/isinfo.php) 6) |
 | `docs/logo.png` | The logo (the app draws it from code) |
+
+To build a release yourself: `pip install -r requirements.txt pyinstaller`, install Inno
+Setup 6, then run `python packaging/build.py`. The results land in `dist/`.
 
 ## License
 

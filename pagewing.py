@@ -60,6 +60,7 @@ except Exception:
     _PROC = None
 
 APP = "Pagewing"
+VERSION = "1.0.0"
 STATE_FILE = os.path.join(os.environ.get("APPDATA", os.path.expanduser("~")), APP, "state.json")
 GAP = 14                              # gap between pages (px at 100 % UI scale)
 CACHE_BYTES = 24 * 1024 * 1024        # rendered tiles kept beyond the ones on screen
@@ -3600,16 +3601,42 @@ def ocr_worker(path):
         send(error=str(ex) or ex.__class__.__name__)
 
 
+def check_launch(pdf=None):
+    """Self-test for launchers and release builds; never shows a window. Writes a report to
+    %TEMP%\\pagewing_launch_check.json: how the app was started and whether Tk, the logo,
+    Pillow, psutil and MuPDF work (and, given a PDF, that it opens and renders)."""
+    import tempfile
+    report = {"argv": sys.argv, "executable": sys.executable, "prefix": sys.base_prefix,
+              "self_cmd": self_cmd(), "version": VERSION,
+              "frozen": bool(getattr(sys, "frozen", False)),
+              "mupdf": getattr(fitz, "VersionFitz", None), "psutil": _PROC is not None,
+              "pillow": pil_image() is not None}
+    try:
+        root = tk.Tk()
+        root.withdraw()
+        report["tk"] = str(root.tk.call("info", "patchlevel"))
+        report["logo_px"] = tk.PhotoImage(master=root, data=logo_png(32)).width()
+        root.destroy()
+    except Exception as ex:
+        report["tk"] = f"error: {ex}"
+    if pdf:
+        try:
+            with fitz.open(pdf) as doc:
+                pix = doc[0].get_pixmap(matrix=fitz.Matrix(0.25, 0.25))
+                report["pdf"] = {"pages": doc.page_count, "render": [pix.width, pix.height]}
+        except Exception as ex:
+            report["pdf"] = f"error: {ex}"
+    with open(os.path.join(tempfile.gettempdir(), "pagewing_launch_check.json"), "w",
+              encoding="utf-8") as f:
+        json.dump(report, f)
+
+
 def main():
     if len(sys.argv) > 2 and sys.argv[1] == "--ocr-worker":
         ocr_worker(sys.argv[2])
         return
-    if sys.argv[1:2] == ["--check-launch"]:      # launcher self-test: record the arguments, no window
-        import tempfile
-        with open(os.path.join(tempfile.gettempdir(), "pagewing_launch_check.json"), "w",
-                  encoding="utf-8") as f:
-            json.dump({"argv": sys.argv, "executable": sys.executable,
-                       "prefix": sys.base_prefix, "self_cmd": self_cmd()}, f)
+    if sys.argv[1:2] == ["--check-launch"]:
+        check_launch(sys.argv[2] if len(sys.argv) > 2 else None)
         return
     if sys.platform == "win32":
         try:      # own taskbar button and icon, instead of being grouped with Python
