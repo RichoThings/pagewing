@@ -1,0 +1,12 @@
+pymupdf
+psutil  # optional: live RAM meter in the status bar
+pillow  # optional: Dark / Night modes keep highlight and image colours
+
+# Text recognition (OCR) uses the engine built into Windows 10/11 through these small bridges
+winrt-runtime; sys_platform == "win32"
+winrt-Windows.Foundation; sys_platform == "win32"
+winrt-Windows.Foundation.Collections; sys_platform == "win32"
+winrt-Windows.Globalization; sys_platform == "win32"
+winrt-Windows.Graphics.Imaging; sys_platform == "win32"
+winrt-Windows.Media.Ocr; sys_platform == "win32"
+winrt-Windows.Storage.Streams; sys_platform == "win32"

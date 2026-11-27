@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Built on each PC by register_windows.py (they contain that PC's folder paths)
+*.exe
+*.ico
+build/
+dist/
+*.spec
+
+# Test and personal documents
+*.pdf
+*.log
+
+# Editors and Windows
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
